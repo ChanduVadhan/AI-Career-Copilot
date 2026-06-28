@@ -1,21 +1,48 @@
 import sqlite3
 
-connection = sqlite3.connect(
-    "data/career.db"
-)
+DB_NAME = "data/career.db"
 
-cursor = connection.cursor()
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS users(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT,
-    email TEXT,
-    career_goal TEXT
-)
-""")
+def get_connection():
+    return sqlite3.connect(DB_NAME)
 
-connection.commit()
-connection.close()
 
-print("Database Created Successfully")
+def create_table():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS users(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        career_goal TEXT NOT NULL
+    )
+    """)
+
+    conn.commit()
+    conn.close()
+
+
+create_table()
+
+def get_user_by_id(user_id):
+    conn = sqlite3.connect(DB_NAME)
+
+    conn.row_factory = sqlite3.Row
+
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT * FROM users WHERE id = ?",
+        (user_id,)
+    )
+
+    user = cursor.fetchone()
+
+    conn.close()
+
+    if user:
+        return dict(user)
+
+    return {"message": "User not found"}
